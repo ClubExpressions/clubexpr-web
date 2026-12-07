@@ -1186,7 +1186,7 @@
 
 (defn progress-viz
   [scholars progress]
-  (let [sort-mode (r/atom :progress)]
+  (let [sort-mode (r/atom :alphabetical)]
     (fn [scholars progress]
       ; swp for "scholars with progress"
       (let [swp (map #(merge (second %) {:id (first %)
@@ -1209,12 +1209,12 @@
                :bsSize "small"
                :on-click #(swap! sort-mode
                                  (fn [mode]
-                                   (if (= mode :progress)
-                                     :alphabetical
-                                     :progress)))}
-              (if (= @sort-mode :progress)
-                (t ["Trier par ordre alphabétique"])
-                (t ["Trier par réussite"]))]]
+                                   (if (= mode :alphabetical)
+                                     :progress
+                                     :alphabetical)))}
+              (if (= @sort-mode :alphabetical)
+                (t ["Trier par réussite"])
+                (t ["Trier par ordre alphabétique"]))]]
           [:ul.nav (doall swp-pretty)]]))))
 
 (defn work-input

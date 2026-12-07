@@ -1186,13 +1186,36 @@
 
 (defn progress-viz
   [scholars progress]
-  ; swp for "scholars with progress"
-  (let [
-        swp (map #(merge (second %) {:id (first %)
-                                     :progress ((first %) progress)}) scholars)
-        swp-sorted (sort scholar-progress-comparator swp)
-        swp-pretty (map swp-prettifier swp-sorted)]
-    [:ul.nav (doall swp-pretty)]))
+  (let [sort-mode (r/atom :progress)]
+    (fn [scholars progress]
+      ; swp for "scholars with progress"
+      (let [swp (map #(merge (second %) {:id (first %)
+                                         :progress ((first %) progress)})
+                     scholars)
+            swp-sorted (case @sort-mode
+                         :alphabetical
+                         (sort-by (fn [{:keys [lastname firstname]}]
+                                    [(clojure.string/lower-case (or lastname ""))
+                                     (clojure.string/lower-case (or firstname ""))])
+                                  swp)
+
+                         :progress
+                         (sort scholar-progress-comparator swp))
+            swp-pretty (map swp-prettifier swp-sorted)]
+        [:div
+          [:div.text-right
+            [:> (bs 'Button)
+              {:bsStyle "default"
+               :bsSize "small"
+               :on-click #(swap! sort-mode
+                                 (fn [mode]
+                                   (if (= mode :progress)
+                                     :alphabetical
+                                     :progress)))}
+              (if (= @sort-mode :progress)
+                (t ["Trier par ordre alphabétique"])
+                (t ["Trier par réussite"]))]]
+          [:ul.nav (doall swp-pretty)]]))))
 
 (defn work-input
   ([]
